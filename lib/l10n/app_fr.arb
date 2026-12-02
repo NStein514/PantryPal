@@ -292,5 +292,16 @@
   "resetTaste": "Réinitialiser ce que PantryPal a appris",
   "resetTasteBody": "Les suggestions s'adaptent aux plats que tu cuisines, enregistres, planifies ou refuses. Tout reste sur ton téléphone.",
   "resetTasteConfirm": "Réinitialiser",
-  "resetTasteDone": "Les suggestions repartent de zéro."
+  "resetTasteDone": "Les suggestions repartent de zéro.",
+  "readinessReady": "Prêt à cuisiner",
+  "readinessPurchases": "{count} achats nécessaires",
+  "readinessCheckAmounts": "Vérifier les quantités",
+  "readinessCheckExpiry": "Vérifier les ingrédients périmés",
+  "readinessServings": "Quantités pour {servings} portions · produits de base supposés disponibles",
+  "readinessAmountsCovered": "Quantités suffisantes · produits de base supposés disponibles",
+  "readinessUsesToday": "Utilise {name}, à consommer aujourd’hui.",
+  "readinessUsesTomorrow": "Utilise {name}, à consommer demain.",
+  "readinessUsesDays": "Utilise {name}, à consommer dans {days} jours.",
+  "readinessUsesPantry": "Utilise des ingrédients déjà dans vos réserves."
+
 }

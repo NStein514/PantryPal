@@ -1859,6 +1859,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggestions start fresh.'**
   String get resetTasteDone;
+
+  /// No description provided for @readinessReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to cook'**
+  String get readinessReady;
+
+  /// No description provided for @readinessPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients to buy: {count}'**
+  String readinessPurchases(int count);
+
+  /// No description provided for @readinessCheckAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Check ingredient quantities'**
+  String get readinessCheckAmounts;
+
+  /// No description provided for @readinessCheckExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check expired ingredients'**
+  String get readinessCheckExpiry;
+
+  /// No description provided for @readinessServings.
+  ///
+  /// In en, this message translates to:
+  /// **'Servings covered: {servings} · basics assumed'**
+  String readinessServings(int servings);
+
+  /// No description provided for @readinessAmountsCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed quantities covered · basics assumed'**
+  String get readinessAmountsCovered;
+
+  /// No description provided for @readinessUsesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {name} expiring today.'**
+  String readinessUsesToday(String name);
+
+  /// No description provided for @readinessUsesTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {name} expiring tomorrow.'**
+  String readinessUsesTomorrow(String name);
+
+  /// No description provided for @readinessUsesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {name} expiring in {days} days.'**
+  String readinessUsesDays(String name, int days);
+
+  /// No description provided for @readinessUsesPantry.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses ingredients already in your pantry.'**
+  String get readinessUsesPantry;
 }
 
 class _AppLocalizationsDelegate

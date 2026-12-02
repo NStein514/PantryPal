@@ -1,3 +1,5 @@
+import '../services/recipe_readiness.dart';
+import '../widgets/recipe_readiness_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
@@ -75,7 +77,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final check = checkPantry(r, context.watch<PantryStore>().items);
     context.watch<ShoppingStore?>(); // refresh "on your list" as the list changes
     final onList = shoppingNames(context);
-    final toBuy = [for (final i in check.missing) if (!isOnList(i, onList)) i];
+    final readiness = RecipeReadiness(r, context.watch<PantryStore>().items);
+    final toBuy = [
+      for (final n in readiness.purchases)
+        if (!isOnList(RecipeIngredient(name: n.name), onList)) RecipeIngredient(name: n.label),
+    ];
     final saved = context.watch<SavedRecipes?>();
     final plan = context.watch<MealPlanStore?>();
     return Scaffold(
@@ -163,6 +169,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
         ];
         final intro = <Widget>[
+          Padding(padding: const EdgeInsets.all(16), child: RecipeReadinessSummary(recipe: r, readiness: readiness)),
           if (r.summary.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(r.summary)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

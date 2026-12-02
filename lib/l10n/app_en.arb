@@ -703,5 +703,54 @@
   "resetTaste": "Reset what PantryPal has learned",
   "resetTasteBody": "Suggestions adapt to the dishes you cook, save, plan or turn down. This stays on your phone.",
   "resetTasteConfirm": "Reset",
-  "resetTasteDone": "Suggestions start fresh."
+  "resetTasteDone": "Suggestions start fresh.",
+  "readinessReady": "Ready to cook",
+  "readinessPurchases": "Ingredients to buy: {count}",
+  "readinessCheckAmounts": "Check ingredient quantities",
+  "readinessCheckExpiry": "Check expired ingredients",
+  "readinessServings": "Servings covered: {servings} · basics assumed",
+  "readinessAmountsCovered": "Listed quantities covered · basics assumed",
+  "readinessUsesToday": "Uses {name} expiring today.",
+  "readinessUsesTomorrow": "Uses {name} expiring tomorrow.",
+  "readinessUsesDays": "Uses {name} expiring in {days} days.",
+  "readinessUsesPantry": "Uses ingredients already in your pantry.",
+  "@readinessPurchases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@readinessServings": {
+    "placeholders": {
+      "servings": {
+        "type": "int"
+      }
+    }
+  },
+  "@readinessUsesToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@readinessUsesTomorrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@readinessUsesDays": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  }
+
 }

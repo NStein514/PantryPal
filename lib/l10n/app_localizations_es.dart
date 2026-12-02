@@ -1135,4 +1135,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resetTasteDone => 'Las sugerencias empiezan de cero.';
+
+  @override
+  String get readinessReady => 'Listo para cocinar';
+
+  @override
+  String readinessPurchases(int count) {
+    return 'Necesita $count compras';
+  }
+
+  @override
+  String get readinessCheckAmounts => 'Comprueba las cantidades';
+
+  @override
+  String get readinessCheckExpiry => 'Comprueba los ingredientes caducados';
+
+  @override
+  String readinessServings(int servings) {
+    return 'Cantidades para $servings raciones · básicos incluidos';
+  }
+
+  @override
+  String get readinessAmountsCovered =>
+      'Cantidades cubiertas · básicos incluidos';
+
+  @override
+  String readinessUsesToday(String name) {
+    return 'Usa $name, que caduca hoy.';
+  }
+
+  @override
+  String readinessUsesTomorrow(String name) {
+    return 'Usa $name, que caduca mañana.';
+  }
+
+  @override
+  String readinessUsesDays(String name, int days) {
+    return 'Usa $name, que caduca en $days días.';
+  }
+
+  @override
+  String get readinessUsesPantry =>
+      'Usa ingredientes que ya tienes en la despensa.';
 }

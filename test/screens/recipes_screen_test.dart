@@ -64,13 +64,20 @@ void main() {
 
   testWidgets('more ideas add new dishes, then say when there are no more', (t) async {
     await _pump(t);
-    final before = find.byType(Card).evaluate().length + find.textContaining('min').evaluate().length;
-    for (var i = 0; i < 10 && find.text('More ideas').evaluate().isNotEmpty; i++) {
-      await t.ensureVisible(find.text('More ideas'));
-      await t.tap(find.text('More ideas'));
+    var requests = 0;
+    for (var i = 0; i < 30; i++) {
+      // Cards grow with their explanations; bring the lazily built footer into view.
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+      await t.pumpAndSettle();
+      if (find.textContaining("That's every idea").evaluate().isNotEmpty) break;
+      final more = find.text('More ideas');
+      if (more.evaluate().isEmpty) continue;
+      await t.ensureVisible(more);
+      await t.tap(more);
+      requests++;
       await t.pumpAndSettle();
     }
-    expect(find.textContaining('min').evaluate().length, greaterThan(before ~/ 2));
+    expect(requests, greaterThan(0));
     expect(find.textContaining("That's every idea"), findsOneWidget);
   });
 

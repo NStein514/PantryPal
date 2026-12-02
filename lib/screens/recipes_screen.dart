@@ -1,3 +1,5 @@
+import '../services/recipe_readiness.dart';
+import '../widgets/recipe_readiness_summary.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -239,6 +241,7 @@ class _RecipeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final check = checkPantry(recipe, pantry);
+    final readiness = RecipeReadiness(recipe, pantry);
     final saved = context.watch<SavedRecipes?>();
     final scheme = Theme.of(context).colorScheme;
     // The card grows into the recipe screen (Material container transform).
@@ -269,13 +272,14 @@ class _RecipeCard extends StatelessWidget {
                       child: Text(recipe.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
                     ),
                   const SizedBox(height: 8),
+                  RecipeReadinessSummary(recipe: recipe, readiness: readiness),
                   Wrap(spacing: 12, runSpacing: 4, children: [
                     if (recipe.minutes != null) _Meta(Icons.timer_outlined, l.recipeMinutes(recipe.minutes!)),
                     if (recipe.servings != null) _Meta(Icons.people_outline, l.recipeServings(recipe.servings!)),
                     if (check.expiringUsed > 0)
                       _Meta(Icons.eco_outlined, l.recipeUsesExpiring(check.expiringUsed), color: scheme.primary),
                     _Meta(Icons.shopping_cart_outlined,
-                      l.recipeToBuyCount([for (final i in check.missing) if (!isOnList(i, shoppingNames(context))) i].length)),
+                      l.recipeToBuyCount(readiness.purchases.length)),
                   ]),
                 ]),
               ),

@@ -292,5 +292,16 @@
   "resetTaste": "Restablecer lo que PantryPal ha aprendido",
   "resetTasteBody": "Las sugerencias se adaptan a los platos que cocinas, guardas, planificas o descartas. Todo queda en tu teléfono.",
   "resetTasteConfirm": "Restablecer",
-  "resetTasteDone": "Las sugerencias empiezan de cero."
+  "resetTasteDone": "Las sugerencias empiezan de cero.",
+  "readinessReady": "Listo para cocinar",
+  "readinessPurchases": "Necesita {count} compras",
+  "readinessCheckAmounts": "Comprueba las cantidades",
+  "readinessCheckExpiry": "Comprueba los ingredientes caducados",
+  "readinessServings": "Cantidades para {servings} raciones · básicos incluidos",
+  "readinessAmountsCovered": "Cantidades cubiertas · básicos incluidos",
+  "readinessUsesToday": "Usa {name}, que caduca hoy.",
+  "readinessUsesTomorrow": "Usa {name}, que caduca mañana.",
+  "readinessUsesDays": "Usa {name}, que caduca en {days} días.",
+  "readinessUsesPantry": "Usa ingredientes que ya tienes en la despensa."
+
 }

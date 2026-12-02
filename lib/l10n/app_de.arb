@@ -292,5 +292,16 @@
   "resetTaste": "Gelerntes zurücksetzen",
   "resetTasteBody": "Vorschläge passen sich an die Gerichte an, die du kochst, speicherst, planst oder ablehnst. Das bleibt auf deinem Handy.",
   "resetTasteConfirm": "Zurücksetzen",
-  "resetTasteDone": "Vorschläge starten neu."
+  "resetTasteDone": "Vorschläge starten neu.",
+  "readinessReady": "Bereit zum Kochen",
+  "readinessPurchases": "{count} Zutaten einkaufen",
+  "readinessCheckAmounts": "Zutatenmengen prüfen",
+  "readinessCheckExpiry": "Abgelaufene Zutaten prüfen",
+  "readinessServings": "Mengen für {servings} Portionen · Grundzutaten vorausgesetzt",
+  "readinessAmountsCovered": "Mengen ausreichend · Grundzutaten vorausgesetzt",
+  "readinessUsesToday": "Verwendet {name}, heute fällig.",
+  "readinessUsesTomorrow": "Verwendet {name}, morgen fällig.",
+  "readinessUsesDays": "Verwendet {name}, in {days} Tagen fällig.",
+  "readinessUsesPantry": "Verwendet Zutaten aus deinem Vorrat."
+
 }
