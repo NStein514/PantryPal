@@ -14,16 +14,16 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final min = unit.step;
     final l = context.l10n;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
+    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
       IconButton(
-        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         tooltip: l.less,
         icon: const Icon(Icons.remove_circle_outline),
         onPressed: quantity > min ? () => onChanged(_snap(quantity - unit.step), unit) : null,
       ),
       Text(unit.isCount ? '×${formatNumber(quantity)}' : formatNumber(quantity)),
       IconButton(
-        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         tooltip: l.more,
         icon: const Icon(Icons.add_circle_outline),
         onPressed: () => onChanged(_snap(quantity + unit.step), unit),
@@ -41,12 +41,14 @@ class UnitDropdown extends StatelessWidget {
   final void Function(Unit) onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButton<Unit>(
+  Widget build(BuildContext context) => Semantics(
+      label: context.l10n.quantityUnit,
+      child: DropdownButton<Unit>(
         value: value,
         underline: const SizedBox.shrink(),
         items: [for (final u in Unit.values) DropdownMenuItem(value: u, child: Text(unitLabel(context.l10n, u)))],
         onChanged: (u) {
           if (u != null) onChanged(u);
         },
-      );
+      ));
 }

@@ -302,6 +302,11 @@
   "readinessUsesToday": "Verwendet {name}, heute fällig.",
   "readinessUsesTomorrow": "Verwendet {name}, morgen fällig.",
   "readinessUsesDays": "Verwendet {name}, in {days} Tagen fällig.",
-  "readinessUsesPantry": "Verwendet Zutaten aus deinem Vorrat."
-
+  "readinessUsesPantry": "Verwendet Zutaten aus deinem Vorrat.",
+  "changeFailed": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+  "quantityInvalid": "Gib eine Menge größer als null ein.",
+  "dateEstimateHelp": "Dies ist eine Schätzung. Verpackung prüfen und zum Korrigieren tippen.",
+  "dateOptionalHelp": "Optional: Datum von der Verpackung eingeben oder ohne Datum speichern.",
+  "dateCheckHelp": "Mit der Verpackung vergleichen. Zum Ändern tippen.",
+  "quantityUnit": "Einheit"
 }

@@ -751,6 +751,11 @@
         "type": "int"
       }
     }
-  }
-
+  },
+  "changeFailed": "Could not save this change. Please try again.",
+  "quantityInvalid": "Enter a quantity greater than zero.",
+  "dateEstimateHelp": "This is an estimate. Check the package and tap to correct it.",
+  "dateOptionalHelp": "Optional: add a date from the package, or save without one.",
+  "dateCheckHelp": "Check this against the package. Tap to change it.",
+  "quantityUnit": "Unit"
 }

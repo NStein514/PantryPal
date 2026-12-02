@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
 import '../models/pantry_item.dart';
+import '../models/shopping_item.dart';
 import '../models/quick_list.dart';
 import '../state/pantry_store.dart';
 import '../state/shopping_store.dart';
@@ -17,11 +18,50 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
   final _input = TextEditingController();
   // Swiped away, waiting for the store to reload: a dismissed Dismissible must leave the tree at once.
   final _hidden = <int>{};
+  final _versions = <int, int>{};
+
+  void _message(String text, {SnackBarAction? action}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text), action: action));
+  }
 
   Future<void> _submit() async {
-    final text = _input.text;
-    _input.clear();
-    await context.read<ShoppingStore>().addAll([text]);
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    final l = context.l10n;
+    try {
+      final count = await context.read<ShoppingStore>().addAll([text]);
+      if (!mounted) return;
+      _input.clear();
+      _message(count == 0 ? l.alreadyOnList(text) : l.addedToList(text));
+    } catch (_) {
+      _message(l.changeFailed);
+    }
+  }
+
+  Future<void> _remove(ShoppingStore shop, ShoppingItem item) async {
+    final l = context.l10n;
+    setState(() => _hidden.add(item.id!));
+    try {
+      await shop.remove(item);
+      _message(l.removedItem(item.name), action: SnackBarAction(label: l.undo, onPressed: () async {
+        try {
+          await shop.restore([item], replace: false);
+        } catch (_) {
+          _message(l.changeFailed);
+        }
+      }));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _hidden.remove(item.id);
+          _versions[item.id!] = (_versions[item.id!] ?? 0) + 1;
+        });
+      }
+      _message(l.changeFailed);
+    }
   }
 
   Future<void> _moveToPantry() async {
@@ -59,13 +99,12 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
               : ListView(children: [
                   for (final i in shop.items.where((i) => !_hidden.contains(i.id)))
                     Dismissible(
-                      key: ValueKey(i.id),
+                      key: ValueKey('${i.id}:${_versions[i.id] ?? 0}'),
                       background: Container(color: Theme.of(context).colorScheme.errorContainer),
-                      onDismissed: (_) {
-                        setState(() => _hidden.add(i.id!));
-                        shop.remove(i);
-                      },
+                      onDismissed: (_) => _remove(shop, i),
                       child: CheckboxListTile(
+                        secondary: IconButton(tooltip: l.remove, icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _remove(shop, i)),
                         value: i.checked,
                         onChanged: (_) => shop.toggle(i),
                         title: Text(i.name, style: i.checked ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
@@ -80,9 +119,9 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
               controller: _input,
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
-                hintText: l.addItemHint,
+                labelText: l.addItemHint,
                 border: const OutlineInputBorder(),
-                suffixIcon: IconButton(icon: const Icon(Icons.add), onPressed: _submit),
+                suffixIcon: IconButton(tooltip: l.addItemHint, icon: const Icon(Icons.add), onPressed: _submit),
               ),
             ),
           ),

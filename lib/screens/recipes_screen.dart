@@ -8,7 +8,6 @@ import '../l10n/l10n.dart';
 import '../models/pantry_item.dart';
 import '../models/recipe.dart';
 import '../models/recipe_preferences.dart';
-import '../services/recipe_planner.dart';
 import '../state/meal_plan_store.dart';
 import '../state/pantry_store.dart';
 import '../state/saved_recipes.dart';
@@ -240,7 +239,6 @@ class _RecipeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final check = checkPantry(recipe, pantry);
     final readiness = RecipeReadiness(recipe, pantry);
     final saved = context.watch<SavedRecipes?>();
     final scheme = Theme.of(context).colorScheme;
@@ -265,21 +263,13 @@ class _RecipeCard extends StatelessWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  RecipeReadinessSummary(recipe: recipe, readiness: readiness, compact: true),
+                  const SizedBox(height: 4),
                   Text(recipe.title, style: Theme.of(context).textTheme.titleMedium),
-                  if (recipe.summary.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(recipe.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ),
                   const SizedBox(height: 8),
-                  RecipeReadinessSummary(recipe: recipe, readiness: readiness),
                   Wrap(spacing: 12, runSpacing: 4, children: [
                     if (recipe.minutes != null) _Meta(Icons.timer_outlined, l.recipeMinutes(recipe.minutes!)),
                     if (recipe.servings != null) _Meta(Icons.people_outline, l.recipeServings(recipe.servings!)),
-                    if (check.expiringUsed > 0)
-                      _Meta(Icons.eco_outlined, l.recipeUsesExpiring(check.expiringUsed), color: scheme.primary),
-                    _Meta(Icons.shopping_cart_outlined,
-                      l.recipeToBuyCount(readiness.purchases.length)),
                   ]),
                 ]),
               ),
@@ -306,14 +296,13 @@ class _RecipeCard extends StatelessWidget {
 }
 
 class _Meta extends StatelessWidget {
-  const _Meta(this.icon, this.text, {this.color});
+  const _Meta(this.icon, this.text);
   final IconData icon;
   final String text;
-  final Color? color;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 16, color: color),
+        Icon(icon, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(width: 4),
-        Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
+        Flexible(child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
       ]);
 }

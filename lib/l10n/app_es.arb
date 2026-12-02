@@ -302,6 +302,11 @@
   "readinessUsesToday": "Usa {name}, que caduca hoy.",
   "readinessUsesTomorrow": "Usa {name}, que caduca mañana.",
   "readinessUsesDays": "Usa {name}, que caduca en {days} días.",
-  "readinessUsesPantry": "Usa ingredientes que ya tienes en la despensa."
-
+  "readinessUsesPantry": "Usa ingredientes que ya tienes en la despensa.",
+  "changeFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+  "quantityInvalid": "Introduce una cantidad mayor que cero.",
+  "dateEstimateHelp": "Es una estimación. Comprueba el envase y toca para corregirla.",
+  "dateOptionalHelp": "Opcional: añade la fecha del envase o guarda sin fecha.",
+  "dateCheckHelp": "Comprueba la fecha del envase. Toca para cambiarla.",
+  "quantityUnit": "Unidad"
 }

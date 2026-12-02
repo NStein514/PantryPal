@@ -4,7 +4,8 @@ import '../models/recipe.dart';
 import '../services/recipe_readiness.dart';
 
 class RecipeReadinessSummary extends StatelessWidget {
-  const RecipeReadinessSummary({super.key, required this.recipe, required this.readiness});
+  const RecipeReadinessSummary({super.key, required this.recipe, required this.readiness, this.compact = false});
+  final bool compact;
   final Recipe recipe;
   final RecipeReadiness readiness;
 
@@ -14,6 +15,7 @@ class RecipeReadinessSummary extends StatelessWidget {
     final status = readiness.expired ? l.readinessCheckExpiry
         : readiness.purchases.isNotEmpty ? l.readinessPurchases(readiness.purchases.length)
         : readiness.uncertain ? l.readinessCheckAmounts : l.readinessReady;
+    if (compact) return Text(status, style: Theme.of(context).textTheme.labelLarge);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(status, style: Theme.of(context).textTheme.labelLarge),
       if (readiness.ready)

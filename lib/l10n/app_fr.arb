@@ -302,6 +302,11 @@
   "readinessUsesToday": "Utilise {name}, à consommer aujourd’hui.",
   "readinessUsesTomorrow": "Utilise {name}, à consommer demain.",
   "readinessUsesDays": "Utilise {name}, à consommer dans {days} jours.",
-  "readinessUsesPantry": "Utilise des ingrédients déjà dans vos réserves."
-
+  "readinessUsesPantry": "Utilise des ingrédients déjà dans vos réserves.",
+  "changeFailed": "Impossible d’enregistrer la modification. Réessayez.",
+  "quantityInvalid": "Saisissez une quantité supérieure à zéro.",
+  "dateEstimateHelp": "C’est une estimation. Vérifiez l’emballage et touchez pour corriger.",
+  "dateOptionalHelp": "Facultatif : ajoutez la date de l’emballage ou enregistrez sans date.",
+  "dateCheckHelp": "Vérifiez la date sur l’emballage. Touchez pour la modifier.",
+  "quantityUnit": "Unité"
 }

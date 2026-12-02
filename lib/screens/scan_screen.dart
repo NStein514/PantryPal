@@ -314,6 +314,19 @@ class _ScanScreenState extends State<ScanScreen> {
 
   /// Saves the item and teaches the product memory. Returns false if nothing was saved.
   Future<bool> _persist() async {
+    if (_busy) return false;
+    setState(() => _busy = true);
+    try {
+      return await _persistItem();
+    } catch (_) {
+      if (mounted) _snack(context.l10n.changeFailed);
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _persistItem() async {
     final l = context.l10n;
     final name = _name.text.trim();
     if (name.isEmpty) {
@@ -324,7 +337,11 @@ class _ScanScreenState extends State<ScanScreen> {
     final store = context.read<PantryStore>();
     final memory = _memory;
     final parsed = double.tryParse(_qty.text.replaceAll(',', '.'));
-    final raw = parsed == null || parsed <= 0 ? 1.0 : parsed;
+    if (parsed == null || !parsed.isFinite || parsed <= 0) {
+      _snack(l.quantityInvalid);
+      return false;
+    }
+    final raw = parsed;
     final qty = _unit.isCount ? raw.roundToDouble().clamp(1.0, 999.0).toDouble() : raw;
     final e = widget.existing;
     final PantryItem item;
@@ -341,7 +358,11 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _save() async {
-    if (await _persist() && mounted) Navigator.pop(context);
+    final name = _name.text.trim();
+    if (await _persist() && mounted) {
+      _snack(context.l10n.savedItem(name));
+      Navigator.pop(context);
+    }
   }
 
   Future<void> _saveAndAddAnother() async {
@@ -525,7 +546,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 controller: _qty,
                 textAlign: TextAlign.center,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(isDense: true, border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: l.fieldQuantity, border: const OutlineInputBorder()),
               ),
             ),
             const SizedBox(width: 8),
@@ -538,8 +559,8 @@ class _ScanScreenState extends State<ScanScreen> {
           shape: RoundedRectangleBorder(side: BorderSide(color: scheme.outline), borderRadius: BorderRadius.circular(4)),
           title: Text(_expiry == null ? l.setExpiry : l.expiresOn(DateFormat.yMMMd().format(_expiry!))),
           subtitle: switch (_dateSource) {
-            _DateSource.history => Text(l.estimatedFromHistory),
-            _ => null,
+            _DateSource.history => Text('${l.estimatedFromHistory} ${l.dateEstimateHelp}'),
+            _ => Text(_expiry == null ? l.dateOptionalHelp : l.dateCheckHelp),
           },
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (_expiry != null)

@@ -1171,4 +1171,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readinessUsesPantry => 'Uses ingredients already in your pantry.';
+
+  @override
+  String get changeFailed => 'Could not save this change. Please try again.';
+
+  @override
+  String get quantityInvalid => 'Enter a quantity greater than zero.';
+
+  @override
+  String get dateEstimateHelp =>
+      'This is an estimate. Check the package and tap to correct it.';
+
+  @override
+  String get dateOptionalHelp =>
+      'Optional: add a date from the package, or save without one.';
+
+  @override
+  String get dateCheckHelp =>
+      'Check this against the package. Tap to change it.';
+
+  @override
+  String get quantityUnit => 'Unit';
 }

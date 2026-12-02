@@ -1175,4 +1175,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get readinessUsesPantry =>
       'Utilise des ingrédients déjà dans vos réserves.';
+
+  @override
+  String get changeFailed =>
+      'Impossible d’enregistrer la modification. Réessayez.';
+
+  @override
+  String get quantityInvalid => 'Saisissez une quantité supérieure à zéro.';
+
+  @override
+  String get dateEstimateHelp =>
+      'C’est une estimation. Vérifiez l’emballage et touchez pour corriger.';
+
+  @override
+  String get dateOptionalHelp =>
+      'Facultatif : ajoutez la date de l’emballage ou enregistrez sans date.';
+
+  @override
+  String get dateCheckHelp =>
+      'Vérifiez la date sur l’emballage. Touchez pour la modifier.';
+
+  @override
+  String get quantityUnit => 'Unité';
 }

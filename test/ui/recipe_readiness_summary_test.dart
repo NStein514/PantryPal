@@ -8,6 +8,15 @@ import 'package:pantrypal/widgets/recipe_readiness_summary.dart';
 import '../helpers.dart';
 
 void main() {
+  testWidgets('compact cards retain status while details stay on the recipe screen', (t) async {
+    const recipe = Recipe(title: 'Eggs', servings: 2, ingredients: [RecipeIngredient(name: 'Eggs', amount: 2)]);
+    final readiness = RecipeReadiness(recipe, [PantryItem(id: 1, name: 'Eggs', quantity: 4)]);
+    await t.pumpWidget(testApp(Scaffold(body: RecipeReadinessSummary(recipe: recipe, readiness: readiness, compact: true))));
+    expect(find.text('Ready to cook'), findsOneWidget);
+    expect(find.textContaining('Servings covered'), findsNothing);
+    expect(find.textContaining('Uses ingredients'), findsNothing);
+  });
+
   testWidgets('explains readiness, servings and tomorrow expiry in a narrow layout', (t) async {
     const recipe = Recipe(title: 'Spinach', servings: 2, ingredients: [
       RecipeIngredient(name: 'Spinach', amount: 200, unit: Unit.g),

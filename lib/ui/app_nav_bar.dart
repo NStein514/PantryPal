@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/material.dart';
 import 'motion.dart';
 import 'nav_icons.dart';
@@ -27,11 +28,11 @@ class AppNavBar extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 72,
+            height: 48 + MediaQuery.textScalerOf(context).scale(12) * 2,
             child: Row(children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0) VerticalDivider(width: 1, thickness: 1, color: scheme.outlineVariant),
-                Expanded(child: _NavBox(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i))),
+                Expanded(child: _NavBox(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i), order: i)),
               ],
             ]),
           ),
@@ -42,7 +43,8 @@ class AppNavBar extends StatelessWidget {
 }
 
 class _NavBox extends StatelessWidget {
-  const _NavBox({required this.item, required this.selected, required this.onTap});
+  const _NavBox({required this.item, required this.selected, required this.onTap, required this.order});
+  final int order;
   final AppNavItem item;
   final bool selected;
   final VoidCallback onTap;
@@ -54,6 +56,8 @@ class _NavBox extends StatelessWidget {
     final bg = selected ? scheme.secondaryContainer : scheme.surfaceContainerLow;
     final fg = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
     return Semantics(
+      sortKey: OrdinalSortKey(order.toDouble()),
+      onTap: onTap,
       button: true,
       selected: selected,
       label: item.label,
@@ -77,7 +81,7 @@ class _NavBox extends StatelessWidget {
                     color: fg,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
-              child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(item.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
             ),
           ]),
         ),

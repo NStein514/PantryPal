@@ -128,6 +128,23 @@ void main() {
     expect(find.byType(ScanScreen), findsOneWidget); // still open for the next item
   });
 
+  testWidgets('invalid quantities keep the form open and explain the correction', (t) async {
+    final (store, _) = await _pump(t);
+    await t.enterText(find.byKey(const Key('item-name')), 'Milk');
+    final quantity = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Quantity');
+    await t.enterText(quantity, '0');
+    await t.tap(find.text('Save to pantry'));
+    await t.pumpAndSettle();
+    expect(find.text('Enter a quantity greater than zero.'), findsOneWidget);
+    expect(store.items, isEmpty);
+    expect(_nameText(t), 'Milk');
+    expect(find.textContaining('Optional: add a date'), findsOneWidget);
+    await t.enterText(quantity, '2');
+    await t.tap(find.text('Save and add another'));
+    await t.pumpAndSettle();
+    expect(store.items.single.quantity, 2);
+  });
+
   testWidgets('saving without a name explains why', (t) async {
     final (store, _) = await _pump(t);
     await t.tap(find.text('Save to pantry'));

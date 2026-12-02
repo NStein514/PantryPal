@@ -1919,6 +1919,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uses ingredients already in your pantry.'**
   String get readinessUsesPantry;
+
+  /// No description provided for @changeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this change. Please try again.'**
+  String get changeFailed;
+
+  /// No description provided for @quantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity greater than zero.'**
+  String get quantityInvalid;
+
+  /// No description provided for @dateEstimateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate. Check the package and tap to correct it.'**
+  String get dateEstimateHelp;
+
+  /// No description provided for @dateOptionalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: add a date from the package, or save without one.'**
+  String get dateOptionalHelp;
+
+  /// No description provided for @dateCheckHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this against the package. Tap to change it.'**
+  String get dateCheckHelp;
+
+  /// No description provided for @quantityUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get quantityUnit;
 }
 
 class _AppLocalizationsDelegate
