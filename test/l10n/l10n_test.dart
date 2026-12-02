@@ -35,7 +35,8 @@ void main() {
 
   test('l10nFor picks a supported language and falls back to English', () {
     expect(l10nFor(const Locale('es', 'MX')).navPantry, 'Despensa');
-    expect(l10nFor(const Locale('fr')).navPantry, 'Pantry');
+    expect(l10nFor(const Locale('fr')).navPantry, 'Garde-manger');
+    expect(l10nFor(const Locale('zz')).navPantry, 'Pantry');
     expect(l10nFor(const Locale('en', 'GB')).notifBody(1), contains('1 day'));
     expect(l10nFor(const Locale('es')).notifBody(3), contains('3 días'));
   });

@@ -31,8 +31,9 @@ void main() {
 
       test('neutral surfaces: no accent tint on elevated cards and bars', () {
         expect(s.surfaceTint, Colors.transparent);
-        final hsl = HSLColor.fromColor(s.surface);
-        expect(hsl.saturation, lessThan(0.35)); // off-white / grey, not green
+        // HSL saturation is unstable near white; measure actual channel spread.
+        final channels = [s.surface.r, s.surface.g, s.surface.b]..sort();
+        expect(channels.last - channels.first, lessThan(0.03));
         expect(s.primaryContainer, isNot(s.primary));
       });
     });

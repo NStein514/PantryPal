@@ -84,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: ListView(shrinkWrap: true, children: [
           ListTile(
             leading: ExpiryBadge(daysLeft: it.daysLeft, size: 40),
             title: Text(it.name, style: Theme.of(context).textTheme.titleMedium),

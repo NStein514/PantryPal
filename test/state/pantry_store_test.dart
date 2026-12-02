@@ -154,6 +154,24 @@ void main() {
     expect(store.items, isEmpty);
   });
 
+  test('replace restores matching items without merging into deleted rows', () async {
+    final expiry = DateTime(2030, 1, 1);
+    await store.add(PantryItem(name: 'Flour', quantity: 1, unit: Unit.kg, expiry: expiry));
+    final oldId = store.items.single.id!;
+    expect(await store.restore([
+      PantryItem(name: 'Flour', quantity: 250, unit: Unit.g, expiry: expiry),
+      PantryItem(name: 'Flour', quantity: 250, unit: Unit.g, expiry: expiry),
+    ], replace: true), 2);
+    final restored = store.items.single;
+    expect(restored.id, isNot(oldId));
+    expect(restored.quantity, 500);
+    expect(restored.unit, Unit.g);
+    expect(notifs.cancelled, contains(oldId));
+    expect(notifs.scheduled, contains(restored.id));
+    await store.load();
+    expect(store.items.single.quantity, 500);
+  });
+
   test('addAll merges duplicates into existing items and within the batch', () async {
     final exp = DateTime(2030, 1, 1);
     await store.add(PantryItem(name: 'Flour', quantity: 1, unit: Unit.kg, expiry: exp));

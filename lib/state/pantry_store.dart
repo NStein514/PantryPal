@@ -96,6 +96,8 @@ class PantryStore extends ChangeNotifier {
         await _db.delete(i.id!);
         await _notifs.cancel(i.id!);
       }
+      // Reload before merging: the previous items now refer to deleted rows.
+      await load();
     }
     final n = await addAll(backup);
     if (n == 0) await load();

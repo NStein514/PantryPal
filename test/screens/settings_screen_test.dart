@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:pantrypal/models/pantry_item.dart';
@@ -62,6 +63,7 @@ Future<(PantryStore, ShoppingStore)> _pump(WidgetTester t, FakeFiles files,
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   final backup = BackupService.encode(
     items: [PantryItem(name: 'Flour', quantity: 2, unit: Unit.kg)],
     shopping: const [ShoppingItem(name: 'Basil')],
@@ -124,12 +126,12 @@ void main() {
   });
 
   testWidgets('backups carry the remembered products both ways', (t) async {
-    final source = FakeMemory()..products.add(const KnownProduct(name: 'Oat milk', category: 'Dairy', barcode: '123'));
+    final source = FakeMemory()..products.add(const KnownProduct(name: 'Oat milk', category: 'Dairy', barcode: '4006381333931'));
     final files = FakeFiles();
     await _pump(t, files, memory: source);
     await t.tap(find.text('Export backup'));
     await t.pumpAndSettle();
-    expect(BackupService.decode(files.shared!).products.single.barcode, '123');
+    expect(BackupService.decode(files.shared!).products.single.barcode, '4006381333931');
 
     final target = FakeMemory()..products.add(const KnownProduct(name: 'Old'));
     await _pump(t, FakeFiles(files.shared), memory: target);

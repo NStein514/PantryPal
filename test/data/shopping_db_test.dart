@@ -6,6 +6,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
+  tearDown(() async {
+    // sqflite caches connections by path, including the shared in-memory path.
+    await (await databaseFactory.openDatabase(inMemoryDatabasePath)).close();
+  });
 
   late ShoppingDb db;
   setUp(() => db = ShoppingDb(path: inMemoryDatabasePath));

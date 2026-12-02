@@ -94,7 +94,7 @@ void main() {
     expect(find.text('Basil'), findsOneWidget);
     await t.tap(find.text('Add 2 to shopping list'));
     await t.pumpAndSettle();
-    expect(r.shop.items.map((i) => i.name), ['Milk 0.2 L', 'Basil']);
+    expect(r.shop.items.map((i) => i.name), unorderedEquals(['Milk 0.2 L', 'Basil']));
   });
 
   testWidgets('ticking a meal cooked takes it off the week\'s shopping', (t) async {

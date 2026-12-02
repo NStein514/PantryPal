@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:pantrypal/models/pantry_item.dart';
@@ -45,6 +46,7 @@ Widget _shell(PantryStore pantry) => MultiProvider(
     );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   group('navigation adapts to the window', () {
     testWidgets('phone: bottom bar', (t) async {
       await _size(t, 390, 844);
@@ -190,15 +192,23 @@ void main() {
         await t.pumpAndSettle();
         expect(t.takeException(), isNull, reason: tab);
       }
-      expect(find.byType(EditableText, skipOffstage: true), findsNothing); // shopping's field is offstage
+      final shoppingInput = find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Apples');
+      expect(shoppingInput, findsNothing); // pantry's own search field remains visible
+      expect(find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Apples', skipOffstage: false), findsOneWidget);
       expect(FocusManager.instance.primaryFocus?.context?.widget is EditableText, isFalse);
     });
 
     testWidgets('swiping an item off the list, then switching tabs: no "dismissed Dismissible" error', (t) async {
       final shop = await pumpShell(t);
       await t.drag(find.text('Milk'), const Offset(-500, 0));
-      await t.pump(); // switch tabs before the store has reloaded
+      await t.pump(); // switch tabs while the dismissal animation is still running
       await t.tap(find.text('Pantry').last);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      // Offstage tabs pause their tickers; returning completes the dismissal.
+      await t.tap(find.text('Shopping').last);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       expect(shop.items.map((i) => i.name), ['Bread']);

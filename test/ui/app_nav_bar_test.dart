@@ -54,6 +54,7 @@ void main() {
     expect(_progress(t, 0), 1); // pantry: fridge open
     expect(_progress(t, 1), 0);
     await t.tap(find.text('Recipes'));
+    await t.pump(); // rebuild selection and start the ticker
     await t.pump(const Duration(milliseconds: 200));
     expect(index.value, 1);
     expect(_progress(t, 1), inExclusiveRange(0, 1)); // the fork and knife are mid-clink

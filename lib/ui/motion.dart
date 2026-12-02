@@ -32,7 +32,14 @@ class FadeIndexedStack extends StatefulWidget {
 }
 
 class _FadeIndexedStackState extends State<FadeIndexedStack> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, value: 1);
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, value: 1);
+  }
+
   late final Animation<double> _in = CurvedAnimation(parent: _c, curve: Motion.emphasized);
   late final Animation<double> _out = ReverseAnimation(_in);
   static const _hidden = AlwaysStoppedAnimation<double>(0);

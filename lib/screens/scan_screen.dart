@@ -493,7 +493,7 @@ class _ScanScreenState extends State<ScanScreen> {
         DropdownButtonFormField<String>(
           key: const Key('item-category'),
           isExpanded: true, // fills the row; long names shorten instead of overflowing
-          value: _category,
+          initialValue: _category,
           decoration: InputDecoration(labelText: l.fieldCategory, border: const OutlineInputBorder()),
           items: [
             for (final c in kCategories)
