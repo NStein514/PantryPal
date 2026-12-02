@@ -188,6 +188,91 @@ void main() {
     expect(needs.map((n) => n.name), isNot(anyOf(contains('Salt'), contains('Oil'), contains('Pepper'))));
   });
 
+  test('retail synonyms preserve recipe choices and pantry links', () {
+    for (final pair in [
+      ('Scallions', 'Spring onion'),
+      ('Capsicum', 'Red pepper'),
+      ('Rotini', 'Penne'),
+      ('Cannellini', 'Beans'),
+      ('Green-onions', 'Spring onion'),
+      ('Bok choy', 'Spinach'),
+    ]) {
+      final original = p(pair.$2, q: 1000, u: Unit.g, days: 1);
+      // Avoid flavour-pairing differences when comparing culinary roles.
+      final base = [p('Eggs', q: 12), p('Rice', q: 1000, u: Unit.g),
+        p('Tomatoes', q: 1000, u: Unit.g), p('Carrots', q: 1000, u: Unit.g)];
+      final stock = [...base, original];
+      final renamed = [...base, original.copyWith(name: pair.$1)];
+      final expected = engine.suggest(stock, focusIds: {original.id!}, count: 1);
+      final actual = engine.suggest(renamed, focusIds: {original.id!}, count: 1);
+      expect(actual, isNotEmpty, reason: pair.$1);
+      expect(actual.single.dish, expected.single.dish, reason: pair.$1);
+      expect(pantryIds(actual.single), contains(original.id), reason: pair.$1);
+      expect(planDeductions(actual.single, renamed).every((d) => d.amount <= d.item.quantity), isTrue);
+    }
+  });
+
+  test('nearly empty packets do not hide sufficient stock', () {
+    final full = p('Rotini', q: 1000, u: Unit.g, days: 10);
+    final stock = [
+      for (var i = 0; i < 6; i++) p('Penne', q: 1, u: Unit.g, days: 1),
+      full,
+      p('Chopped tomatoes', q: 1000, u: Unit.g, days: 1),
+    ];
+    final recipes = engine.suggest(stock, count: 25);
+    expect(recipes.any((r) => pantryIds(r).contains(full.id)), isTrue);
+    for (final recipe in recipes) {
+      for (final ingredient in recipe.ingredients.where((i) => i.pantryId != null)) {
+        final item = stock.singleWhere((p) => p.id == ingredient.pantryId);
+        expect(ingredient.amount, lessThanOrEqualTo(item.quantity));
+        expect(ingredient.unit, item.unit);
+      }
+    }
+  });
+
+  test('cauliflower rice is not treated as a grain', () {
+    final cauliflower = p('Frozen cauliflower-rice', q: 1000, u: Unit.g);
+    final recipes = engine.suggest([cauliflower, p('Eggs', q: 12)], count: 25);
+    expect(recipes, isNotEmpty);
+    // A rice dish must ask for rice, rather than linking its grain slot to vegetables.
+    final friedRice = recipes.singleWhere((r) => r.dish == 'friedrice');
+    expect(friedRice.ingredients.any((i) => i.name.toLowerCase() == 'rice' && i.pantryId == null), isTrue);
+    expect(pantryIds(friedRice), contains(cauliflower.id));
+  });
+
+  test('expiry filtering uses the supplied calendar date', () {
+    final clock = DateTime(2040, 6, 10);
+    final stock = [
+      PantryItem(id: 101, name: 'Eggs', quantity: 12, expiry: DateTime(2040, 6, 9)),
+      PantryItem(id: 102, name: 'Spinach', quantity: 1000, unit: Unit.g, expiry: DateTime(2040, 6, 11)),
+      PantryItem(id: 103, name: 'Rice', quantity: 1000, unit: Unit.g),
+    ];
+    final ideas = engine.suggest(stock, now: clock);
+    expect(ideas, isNotEmpty);
+    expect(pantryIds(ideas.first), contains(102));
+    for (final recipe in ideas) {
+      expect(pantryIds(recipe), isNot(contains(101)));
+      expect(planDeductions(recipe, stock).every((d) => d.amount <= d.item.quantity), isTrue);
+    }
+  });
+
+  test('new ingredient names remain compatible with a stock-reserving meal plan', () {
+    final stock = [
+      p('Rotini', q: 500, u: Unit.g),
+      p('Capsicum', q: 400, u: Unit.g, days: 1),
+      p('Cannellini', q: 400, u: Unit.g),
+      p('Chopped tomatoes', q: 800, u: Unit.g),
+    ];
+    final meals = engine.suggest(stock, count: 5, forPlan: true);
+    expect(meals, isNotEmpty);
+    for (final item in stock) {
+      final used = meals.expand((r) => r.ingredients).where((i) => i.pantryId == item.id)
+          .fold(0.0, (sum, i) => sum + (i.amount ?? 0));
+      expect(used, lessThanOrEqualTo(item.quantity));
+    }
+    expect(shoppingForPlan(meals, stock).every((n) => n.amount == null || n.amount! > 0), isTrue);
+  });
+
   test('nothing to work with gives nothing, not an error', () {
     expect(engine.suggest(const []), isEmpty);
     expect(engine.suggest([p('Dish soap'), p('Mystery box'), p('Peanut butter')]), isEmpty);

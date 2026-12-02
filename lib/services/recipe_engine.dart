@@ -57,9 +57,9 @@ class RecipeEngine {
 
     final items = <_Item>[
       for (final p in pantry)
-        if (p.quantity > 0) _Item.of(p),
+        if (p.quantity > 0) _Item.of(p, now: clock),
       for (final n in shoppingList)
-        if (n.trim().isNotEmpty) _Item.of(PantryItem(name: n.trim(), category: guessCategory(n) ?? 'Other'), onList: true),
+        if (n.trim().isNotEmpty) _Item.of(PantryItem(name: n.trim(), category: guessCategory(n) ?? 'Other'), onList: true, now: clock),
     ].where((i) => i.roles.isNotEmpty && !i.unsafe && allowed(i)).toList();
 
     final avoid = {for (final t in avoidTitles) _norm(t)};
@@ -96,10 +96,11 @@ class RecipeEngine {
             if (main == null) continue;
             exclude.add(main);
           }
-          // Set aside items that don't have enough left for this dish, and fill again (a few tries).
+          // Each retry removes at least one insufficient item. Exhaust the candidates
+          // so several nearly empty packages cannot hide a usable full package.
           _Candidate? c;
           Recipe? r;
-          for (var tries = 0; tries < 4; tries++) {
+          for (var tries = 0; tries <= items.length; tries++) {
             c = _fill(t, items, exclude: exclude, focus: focusIds, diets: prefs.diets, avoidWords: avoidWords);
             if (c == null) break;
             r = _render(c, lang, prefs.servings);
@@ -118,6 +119,14 @@ class RecipeEngine {
           if (seenTitles.contains(_norm(r.title)) || taste.isHidden(r.title, clock)) continue;
           if (focusIds.isNotEmpty && !c.usesAnyOf(focusIds)) continue;
           var score = c.score + _tasteAdjustment(t.id, taste, clock);
+          // Prefer using a meaningful fraction of urgent stock, without rewarding
+          // large packages merely for containing more food. Amounts share units.
+          for (final i in c.items.where((i) => !i.onList && i.id != null)) {
+            final used = r.ingredients.where((x) => x.pantryId == i.id)
+                .fold(0.0, (sum, x) => sum + (x.amount ?? 0));
+            final available = left[i.id] ?? i.item.quantity;
+            if (available > 0) score += 0.5 * i.urgency * (used / available).clamp(0.0, 1.0);
+          }
           for (final i in c.items) {
             final n = i.id == null ? 0 : (uses[i.id] ?? 0);
             // Gentle: using up urgent food across two dinners is good; the same item every night isn't.
@@ -209,6 +218,8 @@ class RecipeEngine {
       }
     }
     score -= 3.0 * missing;
+    // Planned purchases are still unavailable for cooking from the pantry.
+    score -= 1.5 * used.where((i) => i.onList).length;
     final all = used.toList();
     for (var x = 0; x < all.length; x++) {
       score += 0.35 * _pairsWith(all[x], all.sublist(x + 1)); // flavours that go together
@@ -383,6 +394,12 @@ const _glutenRoles = {_Role.pasta, _Role.bread, _Role.tortilla, _Role.flour, _Ro
 /// Keyword → roles, in English, Spanish, German and French. Keywords of 3 letters or fewer, or
 /// starting with "=", match a whole word; longer ones match a word's start ("tomato" → "tomatoes").
 const _lexicon = <String, List<_Role>>{
+  // Common retail names and regional synonyms.
+  'scallion': [_Role.aromatic, _Role.veg], 'capsicum': [_Role.veg],
+  'mangetout': [_Role.veg], 'broccolini': [_Role.veg], 'pak choi': [_Role.leafy, _Role.veg],
+  'bok choy': [_Role.leafy, _Role.veg], 'rotini': [_Role.pasta], 'rigatoni': [_Role.pasta],
+  'farfalle': [_Role.pasta], 'orzo': [_Role.pasta], 'cannellini': [_Role.beans],
+  'borlotti': [_Role.beans], 'edamame': [_Role.plantProtein],
   // eggs
   'egg': [_Role.egg], 'eggs': [_Role.egg], 'huevo': [_Role.egg], 'eier': [_Role.egg], '=ei': [_Role.egg],
   'oeuf': [_Role.egg], 'œuf': [_Role.egg],
@@ -461,6 +478,8 @@ const _lexicon = <String, List<_Role>>{
 /// Phrases that mean something other than their words ("peanut butter" is not butter, "oat milk"
 /// is milk, "ice cream" is neither). When one matches, its roles replace the word lexicon's.
 const _phraseRoles = <String, List<_Role>>{
+  'cauliflower rice': [_Role.veg], 'green onion': [_Role.aromatic, _Role.veg],
+  'sugar snap pea': [_Role.veg], 'snow pea': [_Role.veg],
   'peanut butter': [], 'almond butter': [], 'nut butter': [], 'ice cream': [], 'tomato ketchup': [], 'ketchup': [],
   'butternut': [_Role.veg], 'sweet potato': [_Role.potato, _Role.veg], 'cream cheese': [_Role.cheese],
   'coconut milk': [_Role.coconutMilk], 'lait de coco': [_Role.coconutMilk], 'kokosmilch': [_Role.coconutMilk],
@@ -472,14 +491,16 @@ const _phraseRoles = <String, List<_Role>>{
 };
 
 class _Item {
-  _Item(this.item, this.roles, {required this.onList})
+  _Item(this.item, this.roles, {required this.onList, required DateTime now})
       : lower = item.name.toLowerCase(),
-        urgency = onList ? 0.1 : _urgency(item);
+        daysLeft = _daysLeft(item, now),
+        urgency = onList ? 0.1 : _urgency(_daysLeft(item, now));
   final PantryItem item;
   final Set<_Role> roles;
   final bool onList;
   final String lower;
   final double urgency;
+  final int? daysLeft;
 
   int? get id => onList ? null : item.id;
   bool get meat => roles.contains(_Role.meat);
@@ -492,14 +513,20 @@ class _Item {
 
   /// Expired perishables are never suggested; expired dry goods and produce may be (marked urgent).
   bool get unsafe {
-    final d = item.daysLeft;
+    final d = daysLeft;
     if (onList || d == null || d >= 0) return false;
     const perishable = {'Meat', 'Seafood', 'Dairy', 'Deli', 'PlantProtein'};
     return perishable.contains(item.category) || meat || fish || dairy || roles.contains(_Role.egg);
   }
 
-  static double _urgency(PantryItem i) {
-    final d = i.daysLeft;
+  static int? _daysLeft(PantryItem item, DateTime now) {
+    final expiry = item.expiry;
+    if (expiry == null) return null;
+    return DateTime.utc(expiry.year, expiry.month, expiry.day)
+        .difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  }
+
+  static double _urgency(int? d) {
     if (d == null) return 0.3;
     if (d < 0) return 2.5;
     if (d <= 1) return 3;
@@ -508,8 +535,8 @@ class _Item {
     return 0.5;
   }
 
-  factory _Item.of(PantryItem p, {bool onList = false}) {
-    final text = ' ${p.name.toLowerCase()} ';
+  factory _Item.of(PantryItem p, {bool onList = false, required DateTime now}) {
+    final text = ' ${p.name.toLowerCase().replaceAll(RegExp(r'[-–—\s]+'), ' ')} ';
     final words = text.split(RegExp(r"[^a-zà-ÿœß]+")).where((w) => w.isNotEmpty).toList();
     final roles = <_Role>{};
     final phrases = [for (final e in _phraseRoles.entries) if (text.contains(e.key)) e.value];
@@ -517,7 +544,7 @@ class _Item {
       for (final r in phrases) {
         roles.addAll(r);
       }
-      if (roles.isEmpty) return _Item(p, roles, onList: onList); // a known non-ingredient (ketchup)
+      if (roles.isEmpty) return _Item(p, roles, onList: onList, now: now); // a known non-ingredient (ketchup)
     } else {
       for (final e in _lexicon.entries) {
         final kw = e.key;
@@ -545,7 +572,7 @@ class _Item {
       }
     }
     if (roles.contains(_Role.fruit)) roles.remove(_Role.veg);
-    return _Item(p, roles, onList: onList);
+    return _Item(p, roles, onList: onList, now: now);
   }
 }
 
