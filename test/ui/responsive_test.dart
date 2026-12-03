@@ -145,6 +145,24 @@ void main() {
   });
 
   group('intro', () {
+    for (final size in [const Size(320, 640), const Size(640, 320)]) {
+      testWidgets('large text can complete onboarding at $size', (t) async {
+        await _size(t, size.width, size.height);
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        var done = 0;
+        await t.pumpWidget(testApp(IntroScreen(onDone: () => done++)));
+        for (var page = 0; page < 2; page++) {
+          await t.tap(find.text('Next'));
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        }
+        await t.tap(find.text('Get started'));
+        expect(done, 1);
+        expect(t.takeException(), isNull);
+      });
+    }
+
     testWidgets('next, next, get started', (t) async {
       var done = 0;
       await t.pumpWidget(testApp(IntroScreen(onDone: () => done++)));

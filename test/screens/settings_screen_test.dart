@@ -70,6 +70,33 @@ void main() {
     reminders: const ReminderSettings(leadDays: 5, hour: 7),
   );
 
+  testWidgets('settings and restore dialog remain usable with large text on a narrow screen', (t) async {
+    addTearDown(() => appLocaleOverride = null);
+    await _pump(t, FakeFiles(backup), appearance: ThemeStore());
+    await t.binding.setSurfaceSize(const Size(320, 640));
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    final languagePicker = find.byKey(const Key('language-picker'));
+    await t.scrollUntilVisible(languagePicker, 120);
+    await t.tap(languagePicker);
+    await t.pumpAndSettle();
+    await t.tap(find.text('English').last);
+    await t.pumpAndSettle();
+    expect(t.widget<DropdownButton<String?>>(languagePicker).value, 'en');
+    expect(t.takeException(), isNull);
+    await t.scrollUntilVisible(find.text('Import backup'), 200);
+    await t.tap(find.text('Import backup'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.ensureVisible(find.text('Replace'));
+    await t.tap(find.text('Replace'));
+    await t.pumpAndSettle();
+    expect(find.text('Restored 1 pantry and 1 shopping items'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('export shares a decodable backup of the current data', (t) async {
     final files = FakeFiles();
     await _pump(t, files);
@@ -126,7 +153,8 @@ void main() {
   });
 
   testWidgets('backups carry the remembered products both ways', (t) async {
-    final source = FakeMemory()..products.add(const KnownProduct(name: 'Oat milk', category: 'Dairy', barcode: '4006381333931'));
+    final source = FakeMemory()
+      ..products.add(const KnownProduct(name: 'Oat milk', category: 'Dairy', barcode: '4006381333931'));
     final files = FakeFiles();
     await _pump(t, files, memory: source);
     await t.tap(find.text('Export backup'));
@@ -180,7 +208,8 @@ void main() {
     await _pump(t, FakeFiles(), taste: taste);
     await t.pumpAndSettle();
     final reset = find.text('Reset what PantryPal has learned');
-    expect(t.widget<ListTile>(find.ancestor(of: reset, matching: find.byType(ListTile))).enabled, isFalse); // nothing yet
+    expect(
+        t.widget<ListTile>(find.ancestor(of: reset, matching: find.byType(ListTile))).enabled, isFalse); // nothing yet
 
     await taste.notForMe(Recipe.fromJson({'title': 'Carrot soup', 'dish': 'soup'})!);
     await t.pumpAndSettle();

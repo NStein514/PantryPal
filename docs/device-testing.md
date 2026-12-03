@@ -24,8 +24,9 @@ Record the commit, device, Android version, language, and pass/fail notes.
   access and verify manual entry remains usable. Repeat using a gallery photo.
   Receipt import additionally needs a configured, reachable AI proxy; record it
   as untested when no proxy is configured. Never put API credentials in the APK.
-- **Notifications:** allow notifications on Android 13+, enable reminders, and
-  set a future reminder time in Settings. Check delivery with the app in the
+- **Notifications:** allow notifications on Android 13+, then choose the reminder
+  lead time and hour in Settings. Add an expiry date whose reminder falls in the
+  future. Check delivery with the app in the
   background and that tapping opens Recipes. Repeat after reboot; also deny
   permission and verify the app still works. Inexact scheduling may be delayed
   by Android battery management; record actual delivery times.

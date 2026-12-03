@@ -21,7 +21,8 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _header(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+        child: Text(text,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
       );
 
   Future<void> _export(BuildContext context) async {
@@ -82,6 +83,7 @@ class SettingsScreen extends StatelessWidget {
     final choice = await showDialog<_ImportChoice>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.restoreTitle),
         content: Text([
           summary,
@@ -118,19 +120,46 @@ class SettingsScreen extends StatelessWidget {
     final l = context.l10n;
     final language = context.watch<LocaleStore>();
     final appearance = context.watch<ThemeStore?>();
+    final stackControls = MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(14) > 21;
+    final languagePicker = DropdownButton<String?>(
+      key: const Key('language-picker'),
+      isExpanded: stackControls,
+      itemHeight: null,
+      value: language.languageCode,
+      items: [
+        DropdownMenuItem<String?>(value: null, child: Text(l.languageSystem)),
+        for (final code in supportedLanguageCodes)
+          DropdownMenuItem<String?>(value: code, child: Text(languageNativeName(code))),
+      ],
+      onChanged: language.setLanguage,
+    );
+    final reminderPicker = DropdownButton<int>(
+      isExpanded: stackControls,
+      itemHeight: null,
+      value: r.leadDays,
+      items: [for (var d = 1; d <= 7; d++) DropdownMenuItem(value: d, child: Text(l.dayCount(d)))],
+      onChanged: (v) => v == null ? null : store.setReminders(r.copyWith(leadDays: v)),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
-      body: ReadableWidth(child: ListView(children: [
+      body: ReadableWidth(
+          child: ListView(children: [
         if (appearance != null) ...[
           _header(context, l.appearanceHeader),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: SegmentedButton<ThemeMode>(
               key: const Key('theme-picker'),
+              direction: stackControls ? Axis.vertical : Axis.horizontal,
               segments: [
-                ButtonSegment(value: ThemeMode.system, icon: const Icon(Icons.brightness_auto_outlined), label: Text(l.themeSystem)),
-                ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l.themeLight)),
-                ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l.themeDark)),
+                ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: const Icon(Icons.brightness_auto_outlined),
+                    label: Text(l.themeSystem)),
+                ButtonSegment(
+                    value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l.themeLight)),
+                ButtonSegment(
+                    value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l.themeDark)),
               ],
               selected: {appearance.mode},
               onSelectionChanged: (s) => appearance.setMode(s.first),
@@ -141,29 +170,19 @@ class SettingsScreen extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.translate),
           title: Text(l.appLanguage),
-          trailing: DropdownButton<String?>(
-            key: const Key('language-picker'),
-            value: language.languageCode,
-            items: [
-              DropdownMenuItem<String?>(value: null, child: Text(l.languageSystem)),
-              for (final code in supportedLanguageCodes)
-                DropdownMenuItem<String?>(value: code, child: Text(languageNativeName(code))),
-            ],
-            onChanged: language.setLanguage,
-          ),
+          subtitle: stackControls ? languagePicker : null,
+          trailing: stackControls ? null : languagePicker,
         ),
         _header(context, l.remindersHeader),
         ListTile(
           title: Text(l.remindBefore),
-          trailing: DropdownButton<int>(
-            value: r.leadDays,
-            items: [for (var d = 1; d <= 7; d++) DropdownMenuItem(value: d, child: Text(l.dayCount(d)))],
-            onChanged: (v) => v == null ? null : store.setReminders(r.copyWith(leadDays: v)),
-          ),
+          subtitle: stackControls ? reminderPicker : null,
+          trailing: stackControls ? null : reminderPicker,
         ),
         ListTile(
           title: Text(l.timeOfDay),
-          trailing: Text(time.format(context)),
+          subtitle: stackControls ? Text(time.format(context)) : null,
+          trailing: stackControls ? null : Text(time.format(context)),
           onTap: () async {
             final t = await showTimePicker(context: context, initialTime: time);
             if (t != null) store.setReminders(r.copyWith(hour: t.hour));
