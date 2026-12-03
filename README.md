@@ -317,4 +317,13 @@ Done also: responsive layout (bar/rail, columns, two-pane recipes, readable widt
 Done also: on-device recipe engine (recipes no longer need the AI proxy), tab-switching fix, AI request timeout.
 Done also: recipe engine learns from what you cook, save, plan and turn down; 25 dishes; flavour pairing; ideas vs plans.
 Done also: three-box tab bar with animated fridge, utensils and cart icons.
-Next: first device builds on Android and iOS · run the widget tests with `flutter test` · native-speaker review of translations.
+Done also: Android debug APK build and automated Android build check; 293 tests passing.
+Next: Android device smoke tests · first iOS build and device tests · native-speaker review of translations.
+
+## Android build validation
+
+GitHub Actions builds a debug APK on pushes and pull requests. Download the
+`pantrypal-android-debug` artifact from a successful workflow run. See the
+[device smoke-test checklist](docs/device-testing.md) for installation and native
+feature checks. An APK build does not replace camera, notification, or accessibility
+testing on a device.

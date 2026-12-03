@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Barcode lookup and the optional receipt service need network access in every build. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Barcode and photo scanning -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- Expiry reminders (Android 13+ asks at first launch) and re-registering them after a reboot -->

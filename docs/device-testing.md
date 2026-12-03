@@ -1,0 +1,54 @@
+# Android device smoke test
+
+Build with Flutter 3.44.0, Java 21, Android SDK 36, build-tools 35.0.0,
+NDK 28.2.13676358, and CMake 3.22.1. Native plugins also use SDK platforms
+34 and 35. Use a full JDK (including `javac`), not only a Java runtime:
+
+```sh
+flutter pub get --enforce-lockfile
+flutter build apk --debug --no-pub
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -n app.pantrypal/.MainActivity
+```
+
+Use a test device or emulator with Android 7.0/API 24 or newer. Include a
+current Android version for notification permissions, plus a physical device
+for camera tests. A debug APK is for testing, not store distribution.
+Record the commit, device, Android version, language, and pass/fail notes.
+
+- **First launch and manual entry:** complete or skip the intro; add Milk (1 L)
+  with tomorrow's expiry. Try an empty name and zero quantity; correct them
+  without losing entered data. Verify saving without a date is allowed.
+- **Scanning:** scan a known barcode, an unknown barcode, and a date label.
+  Compare the product and date to the packaging and correct them. Deny camera
+  access and verify manual entry remains usable. Repeat using a gallery photo.
+  Receipt import additionally needs a configured, reachable AI proxy; record it
+  as untested when no proxy is configured. Never put API credentials in the APK.
+- **Notifications:** allow notifications on Android 13+, enable reminders, and
+  set a future reminder time in Settings. Check delivery with the app in the
+  background and that tapping opens Recipes. Repeat after reboot; also deny
+  permission and verify the app still works. Inexact scheduling may be delayed
+  by Android battery management; record actual delivery times.
+- **Persistence and recipes:** add a shopping item, save a recipe, then force
+  stop and reopen. Check quantities, dates, preferences, and shopping state.
+  Cook a recipe and confirm only the selected amounts are deducted. Restart
+  again and verify the deductions persist.
+- **Backup/restore:** export to the system file picker/share sheet. Change the
+  pantry, then import with Merge and Replace, including an item with the same
+  name/date already present. Verify pantry amounts, shopping items, and remembered
+  products. Cancel import and try invalid JSON; neither should change data.
+- **Accessibility:** use TalkBack to navigate Pantry → Recipes → Shopping,
+  activate labelled controls, add an item, and remove/Undo a shopping item.
+  Repeat at the largest font/display size, in landscape, and in light/dark mode.
+  Verify controls remain reachable, focus order is logical, and labels are read
+  once. Ask users of different ages to add a grocery and choose a ready recipe
+  without coaching; record where they hesitate.
+- **Home-screen widget:** add it, confirm pantry changes appear, and use its
+  “used one” action with the app closed. Reopen and verify the quantity changed
+  exactly once.
+
+Capture failures with reproduction steps and a screenshot or filtered device
+log; avoid sharing receipt images, pantry backups, or credentials in public logs.
+These checks require device execution; a successful APK build does not mark them
+as passed. iOS equivalents require macOS/Xcode and a physical iPhone for scanning
+and VoiceOver testing.
