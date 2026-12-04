@@ -1073,7 +1073,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introRemindBody =>
-      'See what is expiring at a glance, and get a reminder before food goes off.';
+      'See which expiration dates are coming up. Allow notifications to receive reminders, or use PantryPal without them.';
 
   @override
   String get introCookTitle => 'Cook what you have';

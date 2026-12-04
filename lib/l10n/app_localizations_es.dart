@@ -1077,7 +1077,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get introRemindBody =>
-      'Ve de un vistazo lo que caduca y recibe un aviso antes de que se estropee.';
+      'Consulta qué fechas de caducidad se acercan. Permite las notificaciones para recibir recordatorios o usa PantryPal sin ellas.';
 
   @override
   String get introCookTitle => 'Cocina con lo que tienes';

@@ -1075,7 +1075,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get introRemindBody =>
-      'Vois d\'un coup d\'œil ce qui périme bientôt et reçois un rappel avant que ça se gâte.';
+      'Vois quelles dates de péremption approchent. Autorise les notifications pour recevoir des rappels, ou utilise PantryPal sans elles.';
 
   @override
   String get introCookTitle => 'Cuisine avec ce que tu as';

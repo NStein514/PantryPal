@@ -1077,7 +1077,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introRemindBody =>
-      'Sieh auf einen Blick, was bald abläuft, und lass dich erinnern, bevor etwas schlecht wird.';
+      'Sieh, welche Haltbarkeitsdaten bald erreicht sind. Erlaube Mitteilungen für Erinnerungen oder nutze PantryPal ohne sie.';
 
   @override
   String get introCookTitle => 'Koche mit dem, was da ist';

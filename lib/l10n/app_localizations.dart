@@ -1755,7 +1755,7 @@ abstract class AppLocalizations {
   /// No description provided for @introRemindBody.
   ///
   /// In en, this message translates to:
-  /// **'See what is expiring at a glance, and get a reminder before food goes off.'**
+  /// **'See which expiration dates are coming up. Allow notifications to receive reminders, or use PantryPal without them.'**
   String get introRemindBody;
 
   /// No description provided for @introCookTitle.

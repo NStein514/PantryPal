@@ -275,7 +275,7 @@
   "introAddTitle": "Ajoute ce que tu achètes",
   "introAddBody": "Scanne un code-barres, un ticket ou une date, ou saisis-le. PantryPal retient les produits pour la prochaine fois.",
   "introRemindTitle": "Sache quoi utiliser en premier",
-  "introRemindBody": "Vois d'un coup d'œil ce qui périme bientôt et reçois un rappel avant que ça se gâte.",
+  "introRemindBody": "Vois quelles dates de péremption approchent. Autorise les notifications pour recevoir des rappels, ou utilise PantryPal sans elles.",
   "introCookTitle": "Cuisine avec ce que tu as",
   "introCookBody": "Reçois des idées de recettes avec ton garde-manger, planifie la semaine et fais une seule liste de courses.",
   "introSkip": "Passer",
