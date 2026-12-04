@@ -89,3 +89,34 @@ for application changes; regular pushes always build a fresh APK.
 Notification permission is requested once during startup. Declining it must
 not cause another prompt on each restart. To change the choice later, use
 Android's system notification settings for PantryPal, then reopen the app.
+
+## iOS simulator validation
+
+The **iOS simulator checks** GitHub workflow builds the app and widget on a macOS
+Intel runner, then runs native XCUITest flows on a new iPhone SE simulator. It
+covers first launch, declining notification permission, manual pantry entry,
+Pantry/Recipes/Shopping navigation, persistence after terminating and relaunching
+the app, and navigation/Settings at the largest accessibility text size. The
+simulator is deleted after the job. Screenshots, build/test logs, and the Xcode
+result bundle are retained for seven days in `pantrypal-ios-simulator`.
+
+On a Mac with Xcode and CocoaPods, run `flutter pub get`, then
+`flutter build ios --simulator --debug`. Run `ruby tools/prepare_ios_ui_tests.rb`
+to attach the checked-in native tests to the Runner scheme. This modifies the
+local Xcode project and scheme; these generated test-target changes are not
+needed in production. Use a **new disposable simulator** when running the
+`RunnerUITests` tests: they expect fresh onboarding and leave a Milk pantry item.
+The CI workflow shows the exact `xcodebuild test` command. Use Intel simulators
+for the currently pinned ML Kit native libraries.
+
+The camera permission message explains what scanning does and offers manual
+entry as an alternative. The photo permission message describes reading only a
+photo the user chooses. iOS supplies the notification permission dialog text;
+there is no custom notification usage-description key. The onboarding reminder
+page explains the purpose of expiry reminders. To change a declined permission,
+use iOS Settings → Notifications → PantryPal.
+
+Before an iOS release, also test on a physical iPhone: camera scanning and photo
+selection (allow and deny), actual reminder delivery, VoiceOver reading/focus
+order, backup share/import, and widget updates. Simulator builds do not validate
+App Store signing, provisioning, or physical camera behavior.

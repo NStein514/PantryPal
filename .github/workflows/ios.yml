@@ -43,6 +43,10 @@ jobs:
             -only-testing:RunnerUITests -parallel-testing-enabled NO \
             -resultBundlePath ios-smoke-results/Smoke.xcresult \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ios-smoke-results/test.log
+          if grep -E "A RenderFlex overflowed|EXCEPTION CAUGHT BY" ios-smoke-results/test.log; then
+            echo "::error::Flutter reported a layout or framework exception during simulator tests"
+            exit 1
+          fi
       - name: Publish failure diagnostics
         if: failure()
         run: |

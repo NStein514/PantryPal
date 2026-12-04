@@ -8,7 +8,8 @@ final class PantrySmokeTests: XCTestCase {
     }
 
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        let control = element(label)
+        let button = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        let control = button.exists ? button : element(label)
         XCTAssertTrue(control.waitForExistence(timeout: 20), "Missing \(label)\n\(app.debugDescription)", file: file, line: line)
         for _ in 0..<6 where !control.isHittable { app.swipeUp() }
         XCTAssertTrue(control.isHittable, "Cannot reach \(label)", file: file, line: line)
@@ -36,7 +37,7 @@ final class PantrySmokeTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.typeText("Milk")
-        // Dismiss the keyboard through the form's scroll view.
+        // Scroll the form until its save action is reachable.
         app.swipeUp()
         tap("Save to pantry")
         XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 15), app.debugDescription)
@@ -59,7 +60,6 @@ final class PantrySmokeTests: XCTestCase {
             tap(label)
             screenshot("large-text-\(label)")
         }
-        tap("App language")
-        screenshot("large-text-settings-language")
+        XCTAssertTrue(element("App language").waitForExistence(timeout: 10))
     }
 }

@@ -44,3 +44,5 @@ app.*.map.json
 
 # Native Android smoke-test evidence
 /android-smoke-results/
+
+/ios-smoke-results/
