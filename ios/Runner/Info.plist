@@ -40,9 +40,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>PantryPal uses the camera to scan barcodes, groceries, receipts and expiry dates.</string>
+	<string>Use your camera to scan groceries, barcodes, receipts and expiration dates into your pantry. You can also enter items by hand.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>PantryPal reads photos you choose to scan barcodes, groceries, receipts and expiry dates.</string>
+	<string>Choose a photo so PantryPal can read grocery labels, receipts or expiration dates and help fill in pantry details.</string>
 	<key>PantryPalAppGroup</key>
 	<string>$(PANTRYPAL_APP_GROUP)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

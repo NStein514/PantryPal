@@ -1,0 +1,66 @@
+name: iOS simulator checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios-simulator:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter 3.44.0
+        run: |
+          git clone --depth 1 --branch 3.44.0 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 559ffa3f75e7402d65a8def9c28389a9b2e6fe42
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+      - run: flutter pub get --enforce-lockfile
+      - name: Build app and widget for simulator
+        run: |
+          set -o pipefail
+          mkdir -p ios-smoke-results
+          flutter build ios --simulator --debug --no-pub 2>&1 | tee ios-smoke-results/build.log
+      - name: Prepare native UI tests and disposable simulator
+        run: |
+          ruby tools/prepare_ios_ui_tests.rb
+          python3 - <<'PY'
+          import json, subprocess, os
+          runtimes = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'runtimes', '-j']))['runtimes']
+          runtime = next(r['identifier'] for r in reversed(runtimes) if r['isAvailable'] and 'iOS' in r['name'])
+          device = subprocess.check_output(['xcrun', 'simctl', 'create', 'PantryPal smoke', 'com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation', runtime], text=True).strip()
+          with open(os.environ['GITHUB_ENV'], 'a') as out: out.write(f'SIMULATOR_ID={device}\n')
+          subprocess.run(['xcrun', 'simctl', 'boot', device], check=True)
+          subprocess.run(['xcrun', 'simctl', 'bootstatus', device, '-b'], check=True)
+          PY
+      - name: Test first launch, entry, navigation, restart and large text
+        run: |
+          set -o pipefail
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -only-testing:RunnerUITests -parallel-testing-enabled NO \
+            -resultBundlePath ios-smoke-results/Smoke.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ios-smoke-results/test.log
+      - name: Publish failure diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for path in pathlib.Path('ios-smoke-results').glob('*.log'):
+              lines = path.read_text(errors='replace').splitlines()
+              errors = [line for line in lines if any(s in line.lower() for s in ['error:', 'failed', 'exception', 'could not'])]
+              message = '\n'.join((errors or lines[-35:])[-35:])
+              print('::error::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+      - name: Upload simulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pantrypal-ios-simulator
+          path: ios-smoke-results/
+          retention-days: 7
+      - name: Remove disposable simulator
+        if: always() && env.SIMULATOR_ID != ''
+        run: xcrun simctl delete "$SIMULATOR_ID"
