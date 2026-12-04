@@ -53,3 +53,30 @@ log; avoid sharing receipt images, pantry backups, or credentials in public logs
 These checks require device execution; a successful APK build does not mark them
 as passed. iOS equivalents require macOS/Xcode and a physical iPhone for scanning
 and VoiceOver testing.
+
+## Automated emulator checks
+
+The `android-smoke` GitHub Actions job runs against the debug APK on an
+accelerated Android 14/API 34 emulator. It checks first launch with notifications
+denied, manual entry, tab navigation, SQLite persistence after an app process
+restart, native backup sharing and file selection, Merge/Replace restoration,
+notification permission grant and alarm registration, and 320dp layouts at
+200% text size. Screenshots, UI hierarchy, logs, and passed checks are uploaded
+as `pantrypal-android-smoke` for seven days.
+
+To reproduce on a **disposable** emulator with an English system language:
+
+```sh
+python3 tools/android_smoke.py --serial emulator-5554 \
+  --apk build/app/outputs/flutter-apk/app-debug.apk
+```
+
+This command clears PantryPal data and changes display/font settings on that
+emulator. It refuses physical devices. Use an emulator with hardware acceleration;
+software CPU emulation can suffer Android service crashes and installation
+stalls. The script uses `adb install --no-streaming` to avoid slow streamed APK
+installation on emulators.
+
+Alarm registration does not prove eventual notification delivery. The manual
+checks above still cover delivery timing, reboot behavior, physical cameras,
+TalkBack interaction, and sharing a backup to an external destination.

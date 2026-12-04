@@ -114,8 +114,7 @@ def import_file(filename, choice):
     tap(filename)
     wait('Restore backup?')
     tap(choice)
-    wait('Settings')
-    time.sleep(1)
+    wait('Restored 1 pantry and 1 shopping items')
 
 
 try:
@@ -141,7 +140,7 @@ try:
     back()  # keyboard
     reveal('Save to pantry')
     tap('Save to pantry')
-    wait('Milk')
+    wait('Milk ×1')
     assert pantry() == {'Milk': 1.0}
     passed('Manual pantry entry with real SQLite storage')
 
@@ -150,7 +149,7 @@ try:
         capture(tab.lower())
     shell('am', 'force-stop', package)
     launch()
-    wait('Milk')
+    wait('Milk ×1')
     assert find('Skip', tree()) is None, 'Onboarding appeared again'
     assert pantry() == {'Milk': 1.0}
     passed('Tab navigation and persistence after process restart')
@@ -189,7 +188,7 @@ try:
     shell('pm', 'grant', package, 'android.permission.POST_NOTIFICATIONS')
     shell('am', 'force-stop', package)
     launch()
-    wait('Spinach')
+    wait('Spinach 200 g')
     permissions = shell('dumpsys', 'package', package)
     assert 'android.permission.POST_NOTIFICATIONS: granted=true' in permissions
     alarms = shell('dumpsys', 'alarm')
@@ -200,7 +199,7 @@ try:
     shell('settings', 'put', 'system', 'font_scale', '2.0')
     shell('am', 'force-stop', package)
     launch()
-    wait('Spinach')
+    wait('Spinach 200 g')
     for tab in ['Recipes', 'Shopping', 'Pantry']:
         tap(tab)
         capture('large-text-' + tab.lower())
