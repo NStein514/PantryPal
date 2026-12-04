@@ -25,6 +25,7 @@ jobs:
           flutter build ios --simulator --debug --no-pub 2>&1 | tee ios-smoke-results/build.log
       - name: Prepare native UI tests and disposable simulator
         run: |
+          exec > >(tee ios-smoke-results/setup.log) 2>&1
           ruby tools/prepare_ios_ui_tests.rb
           python3 - <<'PY'
           import json, subprocess, os
@@ -54,8 +55,9 @@ jobs:
           import pathlib
           for path in pathlib.Path('ios-smoke-results').glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
-              errors = [line for line in lines if any(s in line.lower() for s in ['error:', 'failed', 'exception', 'could not'])]
-              message = '\n'.join((errors or lines[-35:])[-35:])
+              indices = [i for i, line in enumerate(lines) if any(s in line.lower() for s in ['error:', 'failed', 'exception', 'could not'])]
+              selected = sorted({j for i in indices for j in range(max(0, i-2), min(len(lines), i+65))})
+              message = '\n'.join([lines[i] for i in selected][-180:] or lines[-35:])[-45000:]
               print('::error::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           PY
       - name: Upload simulator evidence
