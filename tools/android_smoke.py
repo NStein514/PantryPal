@@ -233,7 +233,7 @@ except Exception as error:
     except Exception:
         pass
     labels = [label(n) for n in ET.parse(output / 'window.xml').getroot().iter('node') if label(n)] if (output / 'window.xml').exists() else []
-    message = (str(error) + ' | Visible labels: ' + json.dumps(labels)[:2500] + ' | Editable fields: ' + json.dumps([n.attrib for n in ET.parse(output / 'window.xml').getroot().iter('node') if n.get('class') == 'android.widget.EditText'])[:1200]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
+    message = (str(error) + ' | Passed checks: ' + json.dumps(results) + ' | Visible labels: ' + json.dumps(labels)[:2500] + ' | Editable fields: ' + json.dumps([n.attrib for n in ET.parse(output / 'window.xml').getroot().iter('node') if n.get('class') == 'android.widget.EditText'])[:1200]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
     print('::error::Android smoke check failed: ' + message, flush=True)
     raise
 finally:

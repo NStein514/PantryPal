@@ -24,6 +24,16 @@ class SettingsRepo {
   Future<bool> loadIntroSeen() async => (await SharedPreferences.getInstance()).getBool('intro_seen') ?? false;
   Future<void> saveIntroSeen() async => (await SharedPreferences.getInstance()).setBool('intro_seen', true);
 
+  /// Older versions requested notification permission before showing the intro.
+  /// Completing that intro therefore also counts as a previous request.
+  Future<bool> loadNotificationPermissionRequested() async {
+    final p = await SharedPreferences.getInstance();
+    return p.getBool('notification_permission_requested') ?? p.getBool('intro_seen') ?? false;
+  }
+
+  Future<void> saveNotificationPermissionRequested() async =>
+      (await SharedPreferences.getInstance()).setBool('notification_permission_requested', true);
+
   /// "light" / "dark", or null to follow the device.
   Future<String?> loadThemeMode() async => (await SharedPreferences.getInstance()).getString('theme_mode');
 

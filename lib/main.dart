@@ -34,9 +34,11 @@ void _openRecipes() =>
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final notifs = NotificationService();
-  await notifs.init(onTap: _openRecipes);
   final settings = SettingsRepo();
+  final requestPermission = !await settings.loadNotificationPermissionRequested();
+  final notifs = NotificationService();
+  await notifs.init(onTap: _openRecipes, requestPermission: requestPermission);
+  if (requestPermission) await settings.saveNotificationPermissionRequested();
   final language = LocaleStore(settings);
   await language.load(); // before the first frame, so the app never flashes the wrong language
   final introSeen = await settings.loadIntroSeen();
