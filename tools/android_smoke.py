@@ -78,7 +78,7 @@ def back():
 
 
 def launch():
-    shell('am', 'start', '-W', '-n', package + '/.MainActivity')
+    shell('am', 'start', '-n', package + '/.MainActivity')
 
 
 def capture(name):
