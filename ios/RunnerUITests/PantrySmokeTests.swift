@@ -52,10 +52,13 @@ final class PantrySmokeTests: XCTestCase {
         XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 20), "Saved pantry missing after restart\n\(app.debugDescription)")
         XCTAssertFalse(element("Skip").exists, "Onboarding repeated")
         XCTAssertFalse(springboard.alerts.firstMatch.exists, "Permission prompt repeated")
+        let normalNavigationHeight = app.buttons["Pantry"].frame.height
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 20))
+        XCTAssertGreaterThan(app.buttons["Pantry"].frame.height, normalNavigationHeight,
+                             "Accessibility text size did not reach the Flutter navigation layout")
         for label in ["Recipes", "Shopping", "Pantry", "Settings"] {
             tap(label)
             screenshot("large-text-\(label)")
