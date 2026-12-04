@@ -43,8 +43,10 @@ final class PantrySmokeTests: XCTestCase {
         XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 15), app.debugDescription)
         screenshot("pantry-saved")
         tap("Recipes")
+        XCTAssertTrue(element("Use it up").waitForExistence(timeout: 10))
         screenshot("recipes")
         tap("Shopping")
+        XCTAssertTrue(element("Your list is empty.").waitForExistence(timeout: 10))
         screenshot("shopping")
         tap("Pantry")
         app.terminate()
@@ -59,8 +61,10 @@ final class PantrySmokeTests: XCTestCase {
         XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 20))
         XCTAssertGreaterThan(app.buttons["Pantry"].frame.height, normalNavigationHeight,
                              "Accessibility text size did not reach the Flutter navigation layout")
-        for label in ["Recipes", "Shopping", "Pantry", "Settings"] {
+        for (label, content) in [("Recipes", "Use it up"), ("Shopping", "Your list is empty."),
+                                 ("Pantry", "Milk ×1"), ("Settings", "App language")] {
             tap(label)
+            XCTAssertTrue(element(content).waitForExistence(timeout: 10), app.debugDescription)
             screenshot("large-text-\(label)")
         }
         XCTAssertTrue(element("App language").waitForExistence(timeout: 10))
