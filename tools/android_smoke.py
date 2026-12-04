@@ -50,7 +50,7 @@ def tree():
 
 
 def label(node):
-    return '\n'.join([node.get('text', ''), node.get('content-desc', '')]).strip().replace('’', "'")
+    return '\n'.join([node.get('text', ''), node.get('content-desc', ''), node.get('hint', '')]).strip().replace('’', "'")
 
 
 def find(text, nodes):
@@ -146,7 +146,9 @@ try:
 
     tap('Scan')
     tap('Type it in')
-    tap('Name')
+    nodes = tree()
+    assert any(n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true'
+               for n in nodes.iter('node')), 'Manual entry did not focus an editable field'
     shell('input', 'text', 'Milk')
     back()  # keyboard
     reveal('Save to pantry')
@@ -231,7 +233,7 @@ except Exception as error:
     except Exception:
         pass
     labels = [label(n) for n in ET.parse(output / 'window.xml').getroot().iter('node') if label(n)] if (output / 'window.xml').exists() else []
-    message = (str(error) + ' | Visible labels: ' + json.dumps(labels)[:2500]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
+    message = (str(error) + ' | Visible labels: ' + json.dumps(labels)[:2500] + ' | Editable fields: ' + json.dumps([n.attrib for n in ET.parse(output / 'window.xml').getroot().iter('node') if n.get('class') == 'android.widget.EditText'])[:1200]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
     print('::error::Android smoke check failed: ' + message, flush=True)
     raise
 finally:
