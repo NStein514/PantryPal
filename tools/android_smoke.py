@@ -111,10 +111,11 @@ def pantry():
 def settings():
     tap('Pantry')
     tap('Settings')
+    reveal('App language')
     wait('App language')
 
 
-def import_file(filename, choice):
+def import_file(filename, choice, expected):
     reveal('Import backup')
     tap('Import backup')
     # Android's document picker starts on Recent. Its drawer exposes Downloads.
@@ -125,12 +126,18 @@ def import_file(filename, choice):
     tap(filename)
     wait('Restore backup?')
     tap(choice)
-    wait('Restored 1 pantry and 1 shopping items')
+    end = time.monotonic() + 30
+    while time.monotonic() < end:
+        if pantry() == expected:
+            return
+        time.sleep(0.5)
+    raise AssertionError(f'Restore did not persist expected stock: {pantry()} != {expected}')
 
+
+assert args.serial.startswith('emulator-'), 'Only disposable emulators are supported'
+assert shell('getprop', 'ro.kernel.qemu') == '1', 'Refusing to clear a physical device'
 
 try:
-    assert args.serial.startswith('emulator-'), 'Only disposable emulators are supported'
-    assert shell('getprop', 'ro.kernel.qemu') == '1', 'Refusing to clear a physical device'
     adb('install', '-r', '--no-streaming', args.apk, timeout=180)
     shell('pm', 'clear', package)
     shell('wm', 'size', '720x1280')
@@ -189,9 +196,9 @@ try:
     fixture_path = output / 'restore.json'
     fixture_path.write_text(json.dumps(fixture))
     adb('push', str(fixture_path), '/sdcard/Download/restore.json')
-    import_file('restore.json', 'Merge')
+    import_file('restore.json', 'Merge', {'Milk': 1.0, 'Spinach': 200.0})
     assert pantry() == {'Milk': 1.0, 'Spinach': 200.0}
-    import_file('restore.json', 'Replace')
+    import_file('restore.json', 'Replace', {'Spinach': 200.0})
     assert pantry() == {'Spinach': 200.0}
     back()
     tap('Shopping')
@@ -212,6 +219,7 @@ try:
     shell('settings', 'put', 'system', 'font_scale', '2.0')
     shell('am', 'force-stop', package)
     launch()
+    reveal('Spinach 200 g')
     wait('Spinach 200 g')
     for tab in ['Recipes', 'Shopping', 'Pantry']:
         tap(tab)
@@ -232,8 +240,13 @@ except Exception as error:
         print((output / 'window.xml').read_text()[:12000], flush=True)
     except Exception:
         pass
-    labels = [label(n) for n in ET.parse(output / 'window.xml').getroot().iter('node') if label(n)] if (output / 'window.xml').exists() else []
-    message = (str(error) + ' | Passed checks: ' + json.dumps(results) + ' | Visible labels: ' + json.dumps(labels)[:2500] + ' | Editable fields: ' + json.dumps([n.attrib for n in ET.parse(output / 'window.xml').getroot().iter('node') if n.get('class') == 'android.widget.EditText'])[:1200]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
+    nodes = list(ET.parse(output / 'window.xml').getroot().iter('node')) if (output / 'window.xml').exists() else []
+    labels = [label(n) for n in nodes if label(n)]
+    editable = [n.attrib for n in nodes if n.get('class') == 'android.widget.EditText']
+    message = (str(error) + ' | Passed checks: ' + json.dumps(results) +
+               ' | Visible labels: ' + json.dumps(labels)[:2500] +
+               ' | Editable fields: ' + json.dumps(editable)[:1200])
+    message = message.replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
     print('::error::Android smoke check failed: ' + message, flush=True)
     raise
 finally:

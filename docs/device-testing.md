@@ -80,3 +80,12 @@ installation on emulators.
 Alarm registration does not prove eventual notification delivery. The manual
 checks above still cover delivery timing, reboot behavior, physical cameras,
 TalkBack interaction, and sharing a backup to an external destination.
+
+For harness-only changes, manually dispatch **Flutter checks** with `apk_run_id`
+set to a run containing a successful `android-debug` artifact built from the
+same application code. This skips rebuilding that APK. Leave the input empty
+for application changes; regular pushes always build a fresh APK.
+
+Notification permission is requested once during startup. Declining it must
+not cause another prompt on each restart. To change the choice later, use
+Android's system notification settings for PantryPal, then reopen the app.
