@@ -32,10 +32,21 @@ def shell(*command):
 
 
 def tree():
-    adb('shell', 'uiautomator', 'dump', '/sdcard/pantrypal-window.xml')
-    raw = adb('exec-out', 'cat', '/sdcard/pantrypal-window.xml')
-    (output / 'window.xml').write_bytes(raw)
-    return ET.fromstring(raw)
+    # Accessibility trees can be replaced while a permission dialog opens.
+    # Keep the last valid hierarchy for diagnostics and retry boundedly.
+    for attempt in range(5):
+        adb('shell', 'uiautomator', 'dump', '/sdcard/pantrypal-window.xml')
+        raw = adb('exec-out', 'cat', '/sdcard/pantrypal-window.xml')
+        try:
+            nodes = ET.fromstring(raw)
+        except ET.ParseError:
+            (output / 'invalid-hierarchy.txt').write_bytes(raw)
+            if attempt == 4:
+                raise
+            time.sleep(1)
+            continue
+        (output / 'window.xml').write_bytes(raw)
+        return nodes
 
 
 def label(node):
