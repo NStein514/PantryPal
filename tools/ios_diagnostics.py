@@ -7,7 +7,7 @@ def report(message):
     print('::notice::' + escaped, flush=True)
 
 
-for path in sorted(Path('ios-smoke-results').glob('*.log')):
+for path in sorted(Path('ios-smoke-results').glob('*.log'), reverse=True):
     lines = path.read_text(errors='replace').splitlines()
     # Always include the end: XCTest launch/install failures need not say "error:".
     useful = [line[:450] for line in lines if len(line) < 1500 and 'appintentsnltrainingprocessor' not in line]
