@@ -120,3 +120,10 @@ Before an iOS release, also test on a physical iPhone: camera scanning and photo
 selection (allow and deny), actual reminder delivery, VoiceOver reading/focus
 order, backup share/import, and widget updates. Simulator builds do not validate
 App Store signing, provisioning, or physical camera behavior.
+
+CI uses `build-for-testing` followed by `test-without-building`, so the app,
+widget and UI test bundle are compiled together once. The interaction step has
+a separate timeout and reports its own failures. To summarize retained evidence
+from an earlier run without building again, dispatch **iOS simulator checks**
+with `diagnostic_run_id` set to that run's ID. This reads only that run's artifact;
+it does not count as a simulator validation pass.

@@ -25,11 +25,11 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/flutter/bin/flutter" --version
       - run: flutter pub get --enforce-lockfile
-      - name: Build app and widget for simulator
+      - name: Configure Flutter and native dependencies
         run: |
           set -o pipefail
           mkdir -p ios-smoke-results
-          flutter build ios --simulator --debug --no-pub --verbose 2>&1 | tee ios-smoke-results/build.log
+          flutter build ios --config-only --simulator --debug --no-pub 2>&1 | tee ios-smoke-results/configure.log
       - name: Prepare native UI tests and disposable simulator
         run: |
           exec > >(tee ios-smoke-results/setup.log) 2>&1
@@ -43,12 +43,22 @@ jobs:
           subprocess.run(['xcrun', 'simctl', 'boot', device], check=True)
           subprocess.run(['xcrun', 'simctl', 'bootstatus', device, '-b'], check=True)
           PY
-      - name: Test first launch, entry, navigation, restart and large text
+      - name: Build app, widget and UI test bundle for simulator
+        timeout-minutes: 20
         run: |
           set -o pipefail
-          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
+          xcodebuild build-for-testing -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -only-testing:RunnerUITests CODE_SIGNING_ALLOWED=NO BUILD_DIR="$PWD/build/ios" \
+            2>&1 | tee ios-smoke-results/build.log
+      - name: Test first launch, entry, navigation, restart and large text
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -workspace ios/Runner.xcworkspace -scheme Runner \
             -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -only-testing:RunnerUITests -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 \
             -resultBundlePath ios-smoke-results/Smoke.xcresult \
             CODE_SIGNING_ALLOWED=NO BUILD_DIR="$PWD/build/ios" 2>&1 | tee ios-smoke-results/test.log
           if grep -E "A RenderFlex overflowed|EXCEPTION CAUGHT BY" ios-smoke-results/test.log; then

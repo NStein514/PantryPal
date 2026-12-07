@@ -3,17 +3,29 @@ import XCTest
 final class PantrySmokeTests: XCTestCase {
     private let app = XCUIApplication()
 
+    private func matchingLabel(_ label: String) -> NSPredicate {
+        // Flutter merges a tile's title and description into one iOS accessibility label.
+        NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + "\n")
+    }
+
     private func element(_ label: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        app.descendants(matching: .any).matching(matchingLabel(label)).firstMatch
+    }
+
+    private func reveal(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let control = element(label)
+        _ = control.waitForExistence(timeout: 5)
+        for _ in 0..<8 {
+            if control.exists && control.isHittable { return }
+            app.swipeUp()
+        }
+        XCTFail("Cannot reach \(label)\n\(app.debugDescription)", file: file, line: line)
     }
 
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        let button = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
-        let control = button.exists ? button : element(label)
-        XCTAssertTrue(control.waitForExistence(timeout: 20), "Missing \(label)\n\(app.debugDescription)", file: file, line: line)
-        for _ in 0..<6 where !control.isHittable { app.swipeUp() }
-        XCTAssertTrue(control.isHittable, "Cannot reach \(label)", file: file, line: line)
-        control.tap()
+        reveal(label, file: file, line: line)
+        let button = app.buttons.matching(matchingLabel(label)).firstMatch
+        (button.exists ? button : element(label)).tap()
     }
 
     private func screenshot(_ name: String) {
@@ -36,7 +48,7 @@ final class PantrySmokeTests: XCTestCase {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        field.typeText("Milk")
+        field.typeText("Milk\n")
         // Scroll the form until its save action is reachable.
         app.swipeUp()
         tap("Save to pantry")
@@ -58,13 +70,13 @@ final class PantrySmokeTests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        XCTAssertTrue(element("Milk ×1").waitForExistence(timeout: 20))
+        reveal("Milk ×1")
         XCTAssertGreaterThan(app.buttons["Pantry"].frame.height, normalNavigationHeight,
                              "Accessibility text size did not reach the Flutter navigation layout")
         for (label, content) in [("Recipes", "Use it up"), ("Shopping", "Your list is empty."),
                                  ("Pantry", "Milk ×1"), ("Settings", "App language")] {
             tap(label)
-            XCTAssertTrue(element(content).waitForExistence(timeout: 10), app.debugDescription)
+            reveal(content)
             screenshot("large-text-\(label)")
         }
         XCTAssertTrue(element("App language").waitForExistence(timeout: 10))
