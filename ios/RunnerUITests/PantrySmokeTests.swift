@@ -5,7 +5,8 @@ final class PantrySmokeTests: XCTestCase {
 
     private func matchingLabel(_ label: String) -> NSPredicate {
         // Flutter merges a tile's title and description into one iOS accessibility label.
-        NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + "\n")
+        NSPredicate(format: "label == %@ OR label BEGINSWITH %@ OR label ENDSWITH %@ OR label CONTAINS %@",
+                    label, label + "\n", "\n" + label, "\n" + label + "\n")
     }
 
     private func element(_ label: String) -> XCUIElement {
