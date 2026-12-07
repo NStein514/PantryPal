@@ -3,10 +3,17 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      diagnostic_run_id:
+        description: 'Optional prior iOS run whose evidence should be summarized without rebuilding'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   ios-simulator:
+    if: ${{ !inputs.diagnostic_run_id }}
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
@@ -51,20 +58,7 @@ jobs:
       - name: Publish failure diagnostics
         if: failure()
         run: |
-          python3 - <<'PY'
-          import pathlib
-          for path in pathlib.Path('ios-smoke-results').glob('*.log'):
-              lines = path.read_text(errors='replace').splitlines()
-              # Keep command lines out of annotations: a single linker command can
-              # exceed GitHub's display limit and hide the actual diagnostic.
-              needles = ['error:', 'ld:', 'undefined symbols', 'building for', 'could not']
-              indices = [i for i, line in enumerate(lines) if any(s in line.lower() for s in needles) and len(line) < 1500]
-              if not indices: indices = [max(0, len(lines)-20)]
-              for i in indices[-12:]:
-                  context = [line[:500] for line in lines[i:i+12] if len(line) < 1500]
-                  message = '\n'.join(context)[:3500]
-                  print('::error::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
-          PY
+          python3 tools/ios_diagnostics.py
       - name: Upload simulator evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,3 +69,17 @@ jobs:
       - name: Remove disposable simulator
         if: always() && env.SIMULATOR_ID != ''
         run: xcrun simctl delete "$SIMULATOR_ID"
+
+  summarize-simulator-evidence:
+    if: ${{ inputs.diagnostic_run_id != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pantrypal-ios-simulator
+          path: ios-smoke-results
+          run-id: ${{ inputs.diagnostic_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python3 tools/ios_diagnostics.py
